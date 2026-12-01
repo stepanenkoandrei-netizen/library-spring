@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ToDo Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
+        h1 { color: #333; }
+        ul { list-style-type: none; padding: 0; }
+        li { background: #fff; margin-bottom: 10px; padding: 15px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .completed { text-decoration: line-through; color: #888; }
+        .actions { margin-top: 10px; }
+        a { color: #e74c3c; text-decoration: none; margin-right: 10px; }
+        button { background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+        form.add-form { background: #fff; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 400px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
+        .logout-form { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<h1>ToDo List</h1>
+<ul>
+    <li th:each="task : ${tasks}">
+        <div>
+            <span th:text="${task.title}" th:classappend="${task.completed} ? 'completed' : ''" style="font-weight:bold;"></span>
+            <span th:text="${task.description}"></span>
+            <strong th:text="${task.completed ? '✓ Completed' : '⏳ Pending'}"></strong>
+        </div>
+        <!-- Кнопки видны только пользователям с ролью MODERATOR (сюда же входит ADMIN) -->
+        <div class="actions" th:if="${#authorization.expression('hasRole(''MODERATOR'')')}">
+            <a th:href="@{/deleteTask/{id}(id=${task.id})}">Delete</a>
+            <form th:action="@{/updateTask/{id}(id=${task.id})}" method="post" style="display:inline;">
+                <input type="hidden" name="completed" value="true">
+                <button type="submit">Mark as Completed</button>
+            </form>
+        </div>
+    </li>
+</ul>
+
+<h2>Add New Task</h2>
+<form class="add-form" th:action="@{/addTask}" method="post">
+    <div class="form-group">
+        <label for="title">Title:</label>
+        <input type="text" id="title" name="title" required>
+    </div>
+    <div class="form-group">
+        <label for="description">Description:</label>
+        <input type="text" id="description" name="description">
+    </div>
+    <button type="submit">Add Task</button>
+</form>
+
+<!-- Кнопка выхода из системы -->
+<div class="logout-form">
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+</body>
+</html>
